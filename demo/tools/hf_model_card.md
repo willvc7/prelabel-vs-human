@@ -9,9 +9,9 @@ tags:
   - onnxruntime-web
 ---
 
-# wildlife-yolov7（網頁版 ONNX）
+# Prelabel vs. Human（網頁版 ONNX）
 
-YOLOv7 在 African Wildlife 資料集（加上 person、bird、vehicle，共七類）上訓練的模型，轉成可在瀏覽器以 ONNX Runtime Web（WebGPU／WASM）執行的格式。供 GitHub Pages 上的示範頁載入。
+YOLOv7 在 African Wildlife 資料集（加上 person、bird、vehicle，共七類）上訓練的模型，轉成可在瀏覽器以 ONNX Runtime Web（WebGPU／WASM）執行的格式。供 GitHub Pages 上的示範頁載入。專案：https://github.com/willvc7/prelabel-vs-human
 
 | 檔案 | 訓練標註 |
 |---|---|

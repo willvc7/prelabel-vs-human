@@ -83,12 +83,12 @@
 2. 上傳兩個模型與說明（repo 不存在時會自動建立；`<帳號>` 換成你的 Hugging Face 使用者名稱）：
 
    ```powershell
-   hf upload <帳號>/wildlife-yolov7 model/wildlife_E2v3_s0_640_web.onnx wildlife_E2v3_s0_640_web.onnx
-   hf upload <帳號>/wildlife-yolov7 model/wildlife_E0_s0_640_web.onnx wildlife_E0_s0_640_web.onnx
-   hf upload <帳號>/wildlife-yolov7 tools/hf_model_card.md README.md
+   hf upload <帳號>/prelabel-vs-human model/wildlife_E2v3_s0_640_web.onnx wildlife_E2v3_s0_640_web.onnx
+   hf upload <帳號>/prelabel-vs-human model/wildlife_E0_s0_640_web.onnx wildlife_E0_s0_640_web.onnx
+   hf upload <帳號>/prelabel-vs-human tools/hf_model_card.md README.md
    ```
 
-3. 把 `app.js` 的 `HF_REPO` 改成 `"<帳號>/wildlife-yolov7"`。正式站從 Hugging Face 讀模型，本機（localhost）仍讀 `demo/model/`。
+3. 把 `app.js` 的 `HF_REPO` 改成 `"<帳號>/prelabel-vs-human"`。正式站從 Hugging Face 讀模型，本機（localhost）仍讀 `demo/model/`。
 
 ## 資料授權
 

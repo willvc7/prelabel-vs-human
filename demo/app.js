@@ -17,7 +17,7 @@
   const INPUT = 640;                                                        // 與訓練、正式評估相同
   const LEVELS = [8, 16, 32].map((s) => ({ stride: s, n: INPUT / s }));   // P3 / P4 / P5
   const NA = 3;                                                             // anchors per cell
-  const CACHE_NAME = "wildlife-yolov7-model-v1";
+  const CACHE_NAME = "prelabel-vs-human-model-v1";
   const CLASSES = [
     { en: "buffalo", zh: "水牛", color: "#b45309" },
     { en: "elephant", zh: "大象", color: "#475569" },

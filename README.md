@@ -1,6 +1,10 @@
-# wildlife-yolov7
+# Prelabel vs. Human
 
-**人工修正自動標註，什麼時候值得？** 用 COCO 預訓練的 YOLOv7 先自動畫框，再由人修正一部分，在 African Wildlife 資料集上比較七個類別。
+**人工修正自動標註，什麼時候值得？**
+
+*When is human correction of auto-labels worth it? A YOLOv7 ablation study on wildlife detection.*
+
+用 COCO 預訓練的 YOLOv7 先自動畫框，再由人修正一部分，在 African Wildlife 資料集上比較七個類別。
 
 Course project · 研究方法 · 國立中興大學
 
