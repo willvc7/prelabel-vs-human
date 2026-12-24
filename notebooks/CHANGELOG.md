@@ -1,0 +1,8 @@
+- 20261216-cleanup　wildlife_yolov7_colab_v10_20261216-cleanup.ipynb：12-16 清理版（移除停用程式與已完成的匯出；這一版之後把匯出改回有開關的格）。更早的版本：見 wildlife_yolov7_colab_v10_output1216.ipynb（12-16 實際執行的版本）
+- 20261217-000344　wildlife_yolov7_colab_v10_20261217-000344.ipynb：已完成的匯出（第 7 節工作包、13-3 test 確認包、14-2 審查包）改回有開關、預設不執行的格，打開時輸出到帶時間的新資料夾；14-3b、14-5 的結果另存帶時間的副本到 Drive 的 history/
+- 20261217-000757　wildlife_yolov7_colab_v10_20261217-000757.ipynb：last.pt 損壞時，舊的訓練紀錄改名保留（_corrupt_時間），不再刪除
+- 20261217-110338　wildlife_yolov7_colab_v10_20261217-110338.ipynb：E2 改用 E2v3：刪除 COCO 擴增資料中被標成 bird 的鴕鳥框（45 個、32 張；刪完沒有框的 17 張不加入）；可調設定與重做開關集中到第 0 節；資料集從 Ultralytics 下載後存一份到 Drive 並檢查張數；移除 notebook 裡的日期與報告筆記（移到 report/docs/notebook_report_notes.md）；抽查結果 0 張時不印空清單
+- 20261217-111454　wildlife_yolov7_colab_v10_20261217-111454.ipynb：讀取 Drive 上的資料集 zip 時印出訊息
+- 20261217-125226　wildlife_yolov7_colab_v10_20261217-125226.ipynb：訓練前的保護：資料夾已有權重卻沒有 results.txt 時不再從頭訓練（有 results.png 視為已完成，沒有就停下來）；RETRAIN 改成舊資料夾改名保留、不刪除
+- 20261217-201757　wildlife_yolov7_colab_v10_20261217-201757.ipynb：中斷後無法接續（有 results.txt、沒有 last.pt）時，從頭訓練前先把舊資料夾改名為 …_incomplete_時間 保留，避免新紀錄接在舊的 results.txt 後面而誤判崩潰（第 6 節 train()、14-x train_v10）
+- 20261217-215614　wildlife_yolov7_colab_v10_20261217-215614.ipynb：14-4：已跑完 30 輪時改成檢查評估要用的權重 V10_CKPT（last.pt），不再要求 best.pt；V10_CKPT 不在或讀不到時，舊資料夾改名為 …_noweights_時間 保留並從頭訓練（E2v3_s1 曾因 best.pt 沒寫進 Drive 而停下）。V10_BEST 改名 V10_WEIGHTS

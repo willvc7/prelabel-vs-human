@@ -1,0 +1,25 @@
+# 大型產物與執行輸出
+*.pt
+*.pth
+*.onnx
+*.zip
+*.mp4
+*.mp3
+*.pptx
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+
+# 資料集
+data/
+model/
+
+# analysis 的資料（不在 repo 內，見 analysis/README.md）
+analysis/dataset/
+analysis/preds/
+analysis/preds_part2/
+analysis/test_gt/
+analysis/coco/
+analysis/coco_vehicle/
+analysis/yolov7/

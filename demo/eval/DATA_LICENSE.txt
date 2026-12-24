@@ -1,0 +1,10 @@
+African Wildlife
+
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Original dataset: Bianca Ferreira, African Wildlife.
+https://www.kaggle.com/datasets/biancaferreira/african-wildlife
+
+Ultralytics adapted the dataset for YOLO, removed redundant image copies,
+reviewed annotations, and regrouped the splits by source photograph.

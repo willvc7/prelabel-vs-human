@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>野生動物偵測示範 · YOLOv7</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="styles.css?v=15">
+</head>
+<body>
+  <header class="topbar">
+    <svg class="scene" viewBox="0 0 720 170" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <circle cx="350" cy="92" r="52" fill="#f3b24c"/>
+      <path d="M0 132C120 96 210 118 320 112S540 84 720 108V170H0Z" fill="#2c5a43"/>
+      <path d="M0 152C150 128 300 146 430 138S640 120 720 130V170H0Z" fill="#1d4230"/>
+      <g fill="#0d2117">
+        <g transform="translate(-170 4)"><path d="M594 140C598 112 594 96 584 78L589 76C595 86 598 92 600 98C604 88 612 80 620 74L624 77C610 92 604 112 606 140Z"/>
+        <path d="M536 78C542 62 566 66 574 58C590 46 616 50 626 56C644 52 668 62 672 76C650 82 640 76 624 80C606 84 592 76 576 82C562 84 550 80 536 78Z"/>
+        <path d="M432 146C434 130 432 122 427 113L430 112C434 118 436 122 437 125C439 120 443 116 447 113L449 115C442 124 439 132 440 146Z"/>
+        <path d="M402 114C406 105 420 107 426 102C436 97 450 100 455 104C466 103 475 109 477 115C464 119 456 115 446 118C434 120 424 115 414 117Z"/></g>
+        <path d="M0 162C180 146 360 158 500 148S660 140 720 142V170H0Z"/>
+      </g>
+    </svg>
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M4 14V4H14M34 4H44V14M44 34V44H34M14 44H4V34" fill="none" stroke="#f3b24c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <g fill="#fff"><ellipse cx="13.5" cy="22" rx="3.2" ry="4.2"/><ellipse cx="20" cy="15" rx="3.3" ry="4.5"/><ellipse cx="28" cy="15" rx="3.3" ry="4.5"/><ellipse cx="34.5" cy="22" rx="3.2" ry="4.2"/><path d="M24 22C30 22 34 28 33 32.5C32 37 27.5 35 24 35S16 37 15 32.5C14 28 18 22 24 22Z"/></g>
+      </svg>
+      <div>
+        <h1>野生動物偵測示範</h1>
+        <p>YOLOv7 在瀏覽器內執行，圖片不會上傳</p>
+      </div>
+    </div>
+    <span class="badge" id="badge" aria-live="polite">模型載入中</span>
+    <nav class="tabs" role="tablist" aria-label="頁面">
+      <button type="button" role="tab" data-tab="live" aria-controls="tab-live" aria-selected="true">即時偵測</button>
+      <button type="button" role="tab" data-tab="eval" aria-controls="tab-eval" aria-selected="false">測試集評估</button>
+      <span class="miniTitle" aria-hidden="true">野生動物偵測示範</span>
+    </nav>
+  </header>
+
+  <!-- 即時偵測 -->
+  <main class="layout" id="tab-live" role="tabpanel">
+    <section class="panel">
+      <div id="drop" class="drop" tabindex="0" role="button">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 21V6M10 12l6-6 6 6M5 20v5a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <strong>選擇或拖放圖片</strong>
+        <span>也可以用 Ctrl+V 貼上</span>
+        <input id="file" type="file" accept="image/*" hidden>
+      </div>
+
+      <div class="block">
+        <h2>範例圖片</h2>
+        <div id="samples" class="samples"></div>
+      </div>
+
+      <div class="block">
+        <h2>偵測設定</h2>
+        <label class="row" data-tip="只顯示分數高於這個值的框。調高：誤判變少，但可能漏抓；調低：找到更多，但誤判也變多。">
+          <span class="hint">信心度門檻</span>
+          <input id="conf" type="range" min="5" max="90" value="30">
+          <output id="confOut">0.30</output>
+        </label>
+        <label class="row" data-tip="兩個框重疊超過這個比例，就視為同一個物體，只留分數最高的。調低：重複框變少，但靠很近的動物可能被併成一隻；調高：保留較多重疊的框。">
+          <span class="hint">NMS IoU</span>
+          <input id="iou" type="range" min="30" max="90" value="60">
+          <output id="iouOut">0.60</output>
+        </label>
+      </div>
+    </section>
+
+    <section class="viewer">
+      <div class="toolbar">
+        <div class="seg" id="view" role="group" aria-label="檢視方式">
+          <button type="button" data-v="boxes" aria-pressed="true" data-tip="顯示模型最後輸出的框、類別與分數。">偵測框</button>
+          <button type="button" data-v="heat" aria-pressed="false" data-tip="顯示模型在畫面各位置給出的分數，越亮代表越確定那裡有物體。用來看模型對哪裡有反應，以及漏抓時是完全沒反應，還是分數不夠高。">熱力圖</button>
+        </div>
+        <label class="switch" data-tip="左右並排比較兩個模型：E0 只用 COCO 自動標註訓練；E2v3 加上人工修正與 COCO 擴增影像。第一次開啟要下載 E0 模型（約 74 MB）。">
+          <input type="checkbox" id="compare">
+          <span class="track" aria-hidden="true"></span>
+          <span>與 E0 對照</span>
+        </label>
+        <div id="heatOpts" class="heatOpts" hidden>
+          <div class="seg small" id="level" role="group" aria-label="偵測尺度">
+            <button type="button" data-v="-1" aria-pressed="true" data-tip="三個尺度合併，每個位置取最高分。">全部</button>
+            <button type="button" data-v="0" aria-pressed="false" data-tip="最細的網格（每格 8 像素），主要負責很小的物體，例如遠處的車。畫面中沒有這麼小的物體時，整片偏暗是正常的。">P3 小</button>
+            <button type="button" data-v="1" aria-pressed="false" data-tip="中等網格（每格 16 像素），主要負責中小型物體，例如「鳥」範例圖左側的白鳥。">P4 中</button>
+            <button type="button" data-v="2" aria-pressed="false" data-tip="最粗的網格（每格 32 像素），主要負責占畫面較大的物體，例如近處的水牛或大象。">P5 大</button>
+          </div>
+          <div class="colorbar" data-tip="顏色越亮分數越高。分數＝有物體的機率 × 最可能類別的機率，和偵測框上的數字算法相同。"><span id="colorbar"></span><small>0</small><small>分數（obj × 類別）</small><small>1</small></div>
+        </div>
+      </div>
+
+      <div class="result">
+      <div class="stage">
+        <div class="canvasWrap">
+          <canvas id="canvas" width="900" height="560" role="img" aria-label="偵測結果" tabindex="0" hidden></canvas>
+          <div id="stageMsg" class="stageMsg"><p>選一張圖片開始</p></div>
+        </div>
+      </div>
+
+      <div class="side">
+      <div class="resultHead">
+        <h2>各類別數量</h2>
+        <span id="stageInfo" class="stageInfo" aria-live="polite"></span>
+      </div>
+      <ul id="legend" class="legend results"></ul>
+      </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 測試集評估 -->
+  <main class="layout evalLayout" id="tab-eval" role="tabpanel" hidden>
+    <section class="panel sticky">
+      <div class="block first">
+        <h2>模型</h2>
+        <label class="field"><span class="key a" aria-hidden="true"></span><select id="evA" aria-label="模型"></select></label>
+        <label class="field"><span class="key b" aria-hidden="true"></span><select id="evB" aria-label="對照模型"></select></label>
+      </div>
+      <div class="block">
+        <h2>類別</h2>
+        <label class="field"><select id="evCls" aria-label="類別"></select></label>
+      </div>
+      <div class="block">
+        <h2>圖片顯示門檻</h2>
+        <label class="row" data-tip="只影響下方圖片與 TP／FP／FN 的計數。上方的 mAP、AP 與 PR 曲線會用到所有信心度，不受影響。">
+          <span class="hint">信心度</span>
+          <input id="evConf" type="range" min="5" max="90" value="25">
+          <output id="evConfOut">0.25</output>
+        </label>
+      </div>
+      <div class="block">
+        <h2>圖片</h2>
+        <div class="seg" id="evFilter" role="group" aria-label="篩選圖片">
+          <button type="button" data-v="all" aria-pressed="true" data-tip="列出全部測試圖。">全部</button>
+          <button type="button" data-v="err" aria-pressed="false" data-tip="只列出有誤判（FP）或漏抓（FN）的圖。">有錯誤</button>
+          <button type="button" data-v="diff" aria-pressed="false" data-tip="只列出兩個模型結果不同的圖，需要先選對照模型。">結果不同</button>
+        </div>
+      </div>
+      <div class="block">
+        <h2>框的顏色</h2>
+        <ul class="legend status">
+          <li data-tip="框的類別正確，且與標註答案重疊達 50% 以上。"><span class="sbox tp"></span><span>TP 正確偵測</span></li>
+          <li data-tip="找不到對應的標註答案。多半是模型認錯，但也可能是測試集漏標：動物確實在畫面中，只是沒有標註。"><span class="sbox fp"></span><span>FP 誤判</span></li>
+          <li data-tip="標註答案中有，但模型沒有找到。"><span class="sbox fn"></span><span>FN 漏抓（標註答案）</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="evalMain">
+      <div class="kpis" id="evKpis" aria-live="polite"></div>
+      <div class="charts">
+        <article class="card">
+          <header class="cardHead">
+            <h3>各類別 AP@.5:.95</h3>
+            <div class="seriesKey" id="evKeyAp"></div>
+            <button type="button" class="ghost" id="evApToggle" aria-pressed="false">表格</button>
+          </header>
+          <div id="evAp" class="chart"></div>
+        </article>
+        <article class="card">
+          <header class="cardHead">
+            <h3 id="evPrTitle">PR 曲線</h3>
+            <div class="seriesKey" id="evKeyPr"></div>
+          </header>
+          <div id="evPr" class="chart"></div>
+        </article>
+      </div>
+      <article class="card">
+        <header class="cardHead">
+          <h3 id="evGridTitle">測試圖片</h3>
+        </header>
+        <div id="evGrid" class="thumbs"></div>
+      </article>
+    </section>
+  </main>
+
+  <dialog id="evDialog" class="detail" aria-labelledby="evDlgTitle">
+    <header class="dlgHead">
+      <h3 id="evDlgTitle"></h3>
+      <div class="dlgNav">
+        <button type="button" class="ghost" id="evPrev" aria-label="上一張">←</button>
+        <button type="button" class="ghost" id="evNext" aria-label="下一張">→</button>
+        <button type="button" class="ghost" id="evClose" aria-label="關閉">✕</button>
+      </div>
+    </header>
+    <div class="dlgBody" id="evDlgBody"></div>
+  </dialog>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+
+  <footer class="footer">
+    <span>Course project · NCHU</span>
+    <span>YOLOv7· African Wildlife Dataset（Bianca Ferreira, Kaggle；Ultralytics 整理版，CC BY 4.0）</span>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.min.js"></script>
+  <script src="metrics.js?v=12"></script>
+  <script src="eval.js?v=16"></script>
+  <script src="app.js?v=20"></script>
+</body>
+</html>
